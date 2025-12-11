@@ -1,0 +1,37 @@
+-- 1
+
+SELECT od.*, (SELECT customer_id FROM orders o WHERE od.order_id = o.id) customer_id FROM order_details od;
+
+-- 2
+
+SELECT od.*  FROM order_details od WHERE od.order_id IN (SELECT o.id FROM orders o WHERE shipper_id=3);
+
+-- 3
+
+SELECT temp.order_id, AVG(temp.quantity) avg_quantity FROM (SELECT * FROM order_details WHERE quantity > 10) temp
+GROUP BY temp.order_id;
+
+
+-- 4
+  
+WITH temp AS (SELECT * FROM order_details WHERE quantity > 10)
+SELECT temp.order_id, AVG(temp.quantity) avg_quantity
+FROM temp
+GROUP BY temp.order_id;
+
+
+-- 5 
+DROP FUNCTION IF EXISTS divide;
+DELIMITER //
+CREATE FUNCTION divide(n1 FLOAT, n2 FLOAT)
+RETURNS FLOAT
+NO SQL
+DETERMINISTIC 
+BEGIN
+    DECLARE result FLOAT;
+    SET result = n1 / n2;
+    RETURN result;
+END //
+DELIMITER ;
+
+SELECT order_id, product_id, quantity, divide(quantity, 2) AS divided_quantity FROM order_details;
